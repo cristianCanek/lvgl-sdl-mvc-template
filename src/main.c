@@ -167,15 +167,41 @@ int main( int argc, char **argv ) {
 }
 
 static void event_cb( lv_event_t * e ) {
-    lv_obj_t * lbl = lv_event_get_user_data( e );
+    lv_obj_t * lbl;
+    lv_fs_file_t file;
+    lv_fs_res_t res;
+
+    char buffer[ 256 ];
+    uint32_t bytes_read;
 
     switch ( lv_indev_get_key( lv_indev_active() ) ) {
         case ( uint32_t ) 97: // A -> btnNorth
-            lv_label_set_text( lbl, "..." );
+            res = lv_fs_open( &file, "A:resources/file.txt", LV_FS_MODE_RD );
+
+            if (res != LV_FS_RES_OK) {
+                // Handle error
+                lv_log( "Error[%i]: Could not open file.\n", res );
+            }
+            else {
+                lbl = lv_event_get_user_data( e );
+
+                res = lv_fs_read( &file, buffer, sizeof( buffer ) - 1, &bytes_read );
+
+                if ( res != LV_FS_RES_OK ) {
+                    // Handle error
+                    lv_log( "Error[%i]: Could not read file.\n", res );
+                }
+                buffer[ bytes_read ] = '\0'; // Null-terminate the string
+
+                lv_fs_close( &file );
+                lv_label_set_text( lbl, buffer );
+            }
+            
             break;
+        
         default:
             break;
-	}
+    }
 }
 
 static void hello_world( void ) {
