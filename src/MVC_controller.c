@@ -34,12 +34,14 @@
 #include "MVC_view.h"
 #include "MVC_model.h"
 
+
 /* Internal functions */
 static void configure_simulator( int argc, char **argv );
 static void print_lvgl_version( void );
 static void print_usage( void );
 
-void userDefinedCallback_01( lv_event_t *e );
+void userDefinedCallback_00( lv_event_t *e );
+
 
 /* contains the name of the selected backend if user
  * has specified one on the command line */
@@ -47,6 +49,7 @@ static char *selected_backend;
 
 static lv_group_t *g;
 static lv_indev_t *keyboard;
+static void ( *userDefinedCallbacks[ MAX_USERDEFINED_CALLBACKS ] )( lv_event_t *);
 
 /* Global simulator settings, defined in driver_backends.c */
 extern simulator_settings_t settings;
@@ -82,15 +85,33 @@ int main( int argc, char **argv ) {
     error = createView();
 
     if ( !error ) {
-        // registerCallbacks();
-        // registerItemsInGroups();
+        /* Populate the callbacks array */
+        userDefinedCallbacks[ 0 ] = &userDefinedCallback_00;
 
-        /* Enter the run loop of the selected backend */
-        driver_backends_run_loop();
+        error = registerCallbacks( userDefinedCallbacks );
+
+        if ( !error ) {
+            error = registerItemInKeyboardGroup( g );
+
+            if ( !error ) {
+                /* Enter the run loop of the selected backend */
+                driver_backends_run_loop();
+            }
+            else {
+                lv_log( "Error while registering items in groups!" );
+            }
+        }
+        else {
+            lv_log( "Error while registering the callbacks!" );
+        }
+    }
+    else {
+        lv_log( "Error while creating the view!" );
     }
 
     return 0;
 }
+
 
 /* Configures the simulator */
 static void configure_simulator( int argc, char **argv ) {
@@ -144,22 +165,25 @@ static void configure_simulator( int argc, char **argv ) {
     }
 }
 
+
 /* Prints LVGL's version */
 static void print_lvgl_version( void ) {
     fprintf( stdout, "%d.%d.%d-%s\n", LVGL_VERSION_MAJOR, LVGL_VERSION_MINOR, LVGL_VERSION_PATCH, LVGL_VERSION_INFO );
 }
 
+
 /* Prints usage information */
 static void print_usage( void ) {
-    fprintf( stdout, "\nlvglsim [-V] [-B] [-b backend_name] [-W window_width] [-H window_height]\n\n" );
+    fprintf( stdout, "\nmvc_template [-V] [-B] [-b backend_name] [-W window_width] [-H window_height]\n\n" );
     fprintf( stdout, "-V print LVGL version\n" );
     fprintf( stdout, "-B list supported backends\n" );
 }
 
+
 /* User-defined callback */
-void userDefinedCallback_01( lv_event_t *e ) {
+void userDefinedCallback_00( lv_event_t *e ) {
     lv_obj_t * lbl;
-    char buffer[ 256 ];
+    char buffer[ BUFFERSIZE_FILE_READING ];
 
     switch ( lv_indev_get_key( lv_indev_active() ) ) {
 
@@ -174,6 +198,7 @@ void userDefinedCallback_01( lv_event_t *e ) {
             break;
         
         default:
+            printf( "No action defined for the key: [ %i ], event: [ %i ]!\n", lv_indev_get_key( lv_indev_active() ), ( uint32_t ) lv_event_get_code( e ) );
             break;
     }
 }
