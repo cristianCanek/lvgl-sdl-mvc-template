@@ -17,6 +17,8 @@ sequenceDiagram
     View ->>- User: Displays data
 ```
 
+
 ## Notes
 
-- Modify the `LV_FS_STDIO_PATH` variable value from `lv_conf.h` file to reflect the actual system directory where your application will be running from.
+- Default application executable file is named `mvc_template`, you can customize this name by replacing all the `mvc_template` strings from `CMakeLists.txt` config file for the name you want to use.
+- If you plan to read external files, modify the `LV_FS_STDIO_PATH` variable value from `lv_conf.h` file to reflect the actual system directory where your application will be running from.
